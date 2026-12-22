@@ -1,33 +1,107 @@
-
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101b29"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><title>Meu Bulking</title><style>
-*{box-sizing:border-box}body{font:16px system-ui;background:#101b29;color:#f3f6fa;margin:0;padding:18px;max-width:720px;margin:auto}h1{color:#55e0a0;margin-bottom:4px}h2{font-size:20px}section{background:#1d2b3c;border-radius:16px;padding:16px;margin:14px 0}input,select,button{font:inherit;border:1px solid #526174;border-radius:9px;padding:9px;background:#101b29;color:white;max-width:100%}button{background:#55e0a0;color:#101b29;font-weight:600;cursor:pointer}label{display:block;margin:8px 0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#55e0a0}nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}nav button{background:#26384d;color:white;flex:1}nav button.active{background:#55e0a0;color:#101b29}.muted{color:#afbdcc;font-size:13px}.big{font-size:32px;font-weight:bold;color:#55e0a0}.bar{height:12px;background:#34465a;border-radius:12px;overflow:hidden}.bar i{display:block;height:100%;background:#55e0a0} .line{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #34465a;padding:9px 0}.line input[type=number]{width:85px} [hidden]{display:none!important}small{color:#afbdcc} .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields input{width:100%} </style>
-<h1>Meu Bulking</h1><div class="muted">Treino • refeições • evolução</div>
-<nav><button data-tab="home" class="active">Hoje</button><button data-tab="treino">Treino</button><button data-tab="peso">Peso</button><button data-tab="cal">Calorias</button></nav>
-<main id="home"><section><h2>Refeições de hoje</h2><div id="meals"></div><div id="mealTotal" class="big"></div><small>Informe as calorias de cada refeição; as marcações reiniciam a cada dia.</small></section><section><h2>Meta diária</h2><div id="summary"></div></section></main>
-<main id="treino" hidden><section><h2>Ficha de treino</h2><select id="day"><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Sexta</option></select><div id="ex"></div><small>Registre a carga em kg. Séries de aquecimento à parte. Descanse 2–3 min nos compostos e 60–90 s nos isoladores.</small></section><section><h2>Descanso</h2><button onclick="timer(90)">90 s</button> <button onclick="timer(180)">180 s</button> <button onclick="stopTimer()">Parar</button><p id="clock" class="big">00:00</p></section></main>
-<main id="peso" hidden><section><h2>Evolução até 85 kg</h2><div id="progress"></div><label>Peso de hoje (kg)<input id="newWeight" type="number" min="30" max="250" step=".1"></label><button onclick="saveWeight()">Registrar peso</button><div id="history"></div></section></main>
-<main id="cal" hidden><section><h2>Meta calórica</h2><p class="muted">Estimativa para adultos pela fórmula Mifflin-St Jeor. Ajuste a meta conforme sua evolução.</p><div class="fields"><label>Idade<input id="age" type="number" min="18" max="100" value="25"></label><label>Altura (cm)<input id="height" type="number" value="180"></label><label>Peso (kg)<input id="cw" type="number" step=".1"></label><label>Superávit (kcal)<input id="sur" type="number" value="300"></label></div><label>Sexo para fórmula<select id="sex"><option value="5">Masculino</option><option value="-161">Feminino</option></select></label><label>Atividade<select id="act"><option value="1.2">Sedentário</option><option value="1.375">Leve</option><option value="1.55" selected>Moderada</option><option value="1.725">Alta</option></select></label><button onclick="calc()">Calcular e salvar meta</button><p id="calcResult"></p></section></main>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101311">
+<title>MEU-BULKING</title>
+<style>
+:root{--bg:#0b0e0c;--panel:#151a17;--panel2:#1c231f;--line:#29332d;--green:#b6f23b;--muted:#9aa69e;--white:#f4f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{padding:24px 18px 18px;background:linear-gradient(135deg,#19221b,#0b0e0c);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:auto} .brand{font-size:12px;letter-spacing:3px;color:var(--green);font-weight:900}
+h1{font-size:28px;margin:5px 0 2px;letter-spacing:-1px}header p{margin:0;color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 16px;position:sticky;top:0;background:#0b0e0cf2;z-index:2;border-bottom:1px solid var(--line)}
+nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--white);padding:10px 14px;border-radius:12px;font-weight:700;white-space:nowrap}
+nav button.active,.primary{background:var(--green);color:#101510;border-color:var(--green)}
+main{max-width:900px;margin:auto;padding:18px 16px 50px}.page{display:none}.page.active{display:block}
+h2{font-size:20px;margin:8px 0 14px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:12px}
+.kicker{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}.value{font-size:27px;font-weight:850;margin-top:3px}.green{color:var(--green)}.muted{color:var(--muted)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;background:#0d120f;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--white);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{cursor:pointer;margin-top:12px}.full{width:100%}.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.progress{height:9px;background:#29332d;border-radius:20px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--green);width:0}
+small{color:var(--muted)}.danger{color:#ff8d8d}.pill{display:inline-block;background:#25301f;color:var(--green);padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">MEU-BULKING</div><h1>Construa sua evolução.</h1><p>Treino, alimentação e progresso em um só lugar.</p></div></header>
+<nav>
+<button class="active" data-page="inicio">Início</button><button data-page="treino">Treinos</button><button data-page="nutricao">Nutrição</button><button data-page="evolucao">Evolução</button><button data-page="perfil">Perfil</button>
+</nav>
+<main>
+<section id="inicio" class="page active">
+<h2>Seu painel</h2>
+<div class="grid">
+<div class="card"><div class="kicker">Peso atual</div><div class="value" id="dashPeso">— kg</div><small>Registre em Evolução</small></div>
+<div class="card"><div class="kicker">Meta de peso</div><div class="value" id="dashMeta">— kg</div><small>Seu objetivo</small></div>
+<div class="card"><div class="kicker">Calorias hoje</div><div class="value" id="dashKcal">0</div><small>kcal consumidas</small></div>
+<div class="card"><div class="kicker">Proteína hoje</div><div class="value" id="dashProt">0 g</div><small>gramas consumidos</small></div>
+</div>
+<div class="card"><h3>Progresso até sua meta</h3><div class="progress"><span id="barra"></span></div><small id="progressoTxt">Cadastre seu peso e sua meta no Perfil.</small></div>
+<div class="card"><h3>Comece por aqui</h3><p class="muted">1. Complete seu perfil. 2. Registre o treino. 3. Anote suas refeições. 4. Atualize seu peso semanalmente.</p><span class="pill">CONSISTÊNCIA > PRESSA</span></div>
+</section>
+<section id="treino" class="page">
+<h2>Registro de treino</h2>
+<div class="card"><h3>Adicionar exercício</h3>
+<label>Treino / grupo muscular</label><select id="grupo"><option>Treino A — Peito e tríceps</option><option>Treino B — Costas e bíceps</option><option>Treino C — Pernas</option><option>Treino D — Ombros e abdômen</option><option>Cardio</option><option>Outro</option></select>
+<label>Exercício</label><input id="exercicio" placeholder="Ex.: Agachamento livre">
+<div class="row"><div><label>Séries</label><input id="series" type="number" min="1" placeholder="3"></div><div><label>Repetições</label><input id="reps" placeholder="8 a 12"></div></div>
+<div class="row"><div><label>Carga (kg)</label><input id="carga" type="number" min="0" step=".5" placeholder="0"></div><div><label>Data</label><input id="dataTreino" type="date"></div></div>
+<button class="btn primary full" onclick="addTreino()">Salvar exercício</button></div>
+<div class="card"><h3>Histórico de treinos</h3><div id="listaTreinos" class="muted">Nenhum exercício registrado.</div></div>
+</section>
+<section id="nutricao" class="page">
+<h2>Nutrição diária</h2>
+<div class="card"><h3>Adicionar refeição</h3>
+<label>Alimento / refeição</label><input id="alimento" placeholder="Ex.: Arroz, feijão e frango">
+<div class="row"><div><label>Calorias (kcal)</label><input id="kcal" type="number" min="0" placeholder="500"></div><div><label>Proteína (g)</label><input id="proteina" type="number" min="0" placeholder="35"></div></div>
+<div class="row"><div><label>Carboidratos (g)</label><input id="carbo" type="number" min="0" placeholder="60"></div><div><label>Gorduras (g)</label><input id="gordura" type="number" min="0" placeholder="12"></div></div>
+<button class="btn primary full" onclick="addRefeicao()">Adicionar refeição</button></div>
+<div class="grid"><div class="card"><div class="kicker">Calorias</div><div class="value" id="totalKcal">0</div></div><div class="card"><div class="kicker">Proteína</div><div class="value" id="totalProt">0 g</div></div><div class="card"><div class="kicker">Carboidratos</div><div class="value" id="totalCarbo">0 g</div></div><div class="card"><div class="kicker">Gorduras</div><div class="value" id="totalGord">0 g</div></div></div>
+<div class="card"><h3>Refeições de hoje</h3><div id="listaRefeicoes" class="muted">Nenhuma refeição registrada.</div></div>
+</section>
+<section id="evolucao" class="page">
+<h2>Sua evolução</h2>
+<div class="card"><h3>Registrar peso</h3><label>Peso atual (kg)</label><input id="pesoNovo" type="number" min="1" step=".1" placeholder="75.7"><button class="btn primary full" onclick="addPeso()">Salvar peso de hoje</button></div>
+<div class="card"><h3>Histórico de peso</h3><div id="listaPesos" class="muted">Nenhum peso registrado.</div></div>
+<div class="card"><h3>Medidas corporais (cm)</h3><div class="row"><div><label>Braço</label><input id="braco" type="number" step=".1" placeholder="—"></div><div><label>Peito</label><input id="peito" type="number" step=".1" placeholder="—"></div><div><label>Cintura</label><input id="cintura" type="number" step=".1" placeholder="—"></div><div><label>Perna</label><input id="perna" type="number" step=".1" placeholder="—"></div></div><button class="btn primary full" onclick="saveMedidas()">Salvar medidas</button><small id="medidasStatus"></small></div>
+</section>
+<section id="perfil" class="page">
+<h2>Seu perfil</h2>
+<div class="card"><label>Nome</label><input id="nome" placeholder="Seu nome"><div class="row"><div><label>Idade</label><input id="idade" type="number" placeholder="20"></div><div><label>Altura (cm)</label><input id="altura" type="number" placeholder="180"></div></div>
+<div class="row"><div><label>Peso inicial (kg)</label><input id="pesoInicial" type="number" step=".1" placeholder="70"></div><div><label>Meta de peso (kg)</label><input id="metaPeso" type="number" step=".1" placeholder="80"></div></div>
+<div class="row"><div><label>Meta diária de calorias</label><input id="metaKcal" type="number" placeholder="2800"></div><div><label>Meta de proteína (g)</label><input id="metaProt" type="number" placeholder="150"></div></div>
+<button class="btn primary full" onclick="savePerfil()">Salvar perfil</button></div>
+<div class="card"><h3>Seus dados</h3><button class="btn full" onclick="exportar()">Exportar meus dados (JSON)</button><button class="btn full danger" onclick="apagar()">Apagar todos os dados deste aparelho</button><small>Seus registros ficam salvos somente neste navegador/aparelho. Esta versão ainda não tem conta nem sincronização na nuvem.</small></div>
+</section>
+</main><footer>MEU-BULKING • Versão inicial</footer>
 <script>
 const $=id=>document.getElementById(id);
-const today=()=>new Date().toLocaleDateString('sv-SE');
-let state;try{state=JSON.parse(localStorage.getItem('bulking'))||{}}catch(e){state={}}
-state.weight??=75;state.target??=3300;state.loads??={};state.history??=[];state.days??={};state.days[today()]??={};
-const save=()=>localStorage.setItem('bulking',JSON.stringify(state));
-const meals=['06h00 · Café da manhã','09h00 · Shake','11h30 · Almoço','14h30 · Shake','18h30 · Jantar','21h00 · Shake'];
-const defaults=[550,500,700,500,650,400];
-function renderMeals(){let d=state.days[today()];$('meals').innerHTML='';meals.forEach((m,i)=>{d[i]??={k:defaults[i],done:false};let el=document.createElement('div');el.className='line';el.innerHTML='<label><input type="checkbox" '+(d[i].done?'checked':'')+'> '+m+'</label><input aria-label="Calorias" type="number" min="0" max="5000" value="'+d[i].k+'">';let c=el.querySelector('input'),k=el.querySelector('input[type=number]');c.onchange=()=>{d[i].done=c.checked;save();totals()};k.onchange=()=>{d[i].k=Math.max(0,Number(k.value)||0);save();totals()};$('meals').append(el)});save();totals()}
-function totals(){let n=Object.values(state.days[today()]).reduce((a,b)=>a+(b.done?b.k:0),0);$('mealTotal').textContent=n+' kcal consumidas';$('summary').innerHTML='<p>'+n+' / '+state.target+' kcal</p><div class="bar"><i style="width:'+Math.min(100,n/state.target*100)+'%"></i></div><p>'+Math.max(0,state.target-n)+' kcal restantes</p>'}
-const plans={
-'Segunda':[['Puxada alta aberta',3,'8–12'],['Remada baixa aberta',3,'8–12'],['Puxada neutra',3,'10–12'],['Remada unilateral',3,'8–12'],['Rosca direta',3,'8–12'],['Rosca inclinada',3,'10–12'],['Rosca martelo',2,'10–12']],
-'Terça':[['Supino inclinado',3,'8–12'],['Supino reto',3,'8–12'],['Crucifixo na polia',2,'12–15'],['Desenvolvimento',3,'8–12'],['Elevação lateral',3,'12–15'],['Tríceps francês',3,'10–12'],['Tríceps corda',3,'10–15']],
-'Quarta':[['Agachamento livre',3,'8–10'],['Búlgaro',3,'10–12'],['Extensora',3,'10–15'],['Terra romeno',3,'8–12'],['Mesa flexora',3,'10–12'],['Panturrilha',3,'12–20'],['Abdominal na polia',3,'12–15']],
-'Sexta':[['Puxada neutra',3,'8–12'],['Remada com apoio',3,'8–12'],['Pulldown braços estendidos',2,'12–15'],['Rosca Scott',3,'8–12'],['Rosca martelo',2,'10–12'],['Paralelas',3,'8–12'],['Tríceps polia',3,'10–15'],['Elevação lateral',2,'12–15']]};
-function exercises(){let day=$('day').value;$('ex').innerHTML='';plans[day].forEach((e,i)=>{let key=day+i;let el=document.createElement('div');el.className='line';el.innerHTML='<div><b>'+e[0]+'</b><br><small>'+e[1]+' × '+e[2]+'</small></div><input aria-label="Carga em kg" type="number" min="0" step=".5" placeholder="kg">';let inp=el.querySelector('input');inp.value=state.loads[key]??'';inp.onchange=()=>{state.loads[key]=inp.value;save()};$('ex').append(el)})}
-$('day').onchange=exercises;
-let interval;function stopTimer(){clearInterval(interval);$('clock').textContent='00:00'}function timer(n){stopTimer();let end=Date.now()+n*1000;function tick(){let s=Math.max(0,Math.ceil((end-Date.now())/1000));$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s)clearInterval(interval)}tick();interval=setInterval(tick,250)}
-function weight(){let p=Math.max(0,Math.min(100,(state.weight-75)/10*100));$('progress').innerHTML='<div class="big">'+state.weight+' kg</div><div class="bar"><i style="width:'+p+'%"></i></div><p>Meta: 85 kg · Faltam '+Math.max(0,85-state.weight).toFixed(1)+' kg</p>';$('history').innerHTML=state.history.slice().reverse().map(x=>'<p>'+x.date+' — '+x.weight+' kg</p>').join('');$('cw').value=state.weight}
-function saveWeight(){let w=Number($('newWeight').value);if(w<30||w>250||!w)return;state.weight=w;state.history.push({date:today(),weight:w});save();weight();$('newWeight').value=''}
-function calc(){let a=Number($('age').value),h=Number($('height').value),w=Number($('cw').value),s=Number($('sur').value);if(a<18||a>100||h<100||h>250||w<30||w>250||s<0||s>1000){$('calcResult').textContent='Confira os valores.';return}let b=10*w+6.25*h-5*a+Number($('sex').value),g=b*Number($('act').value);state.target=Math.round(g+s);save();$('calcResult').textContent='Basal: '+Math.round(b)+' kcal · Gasto: '+Math.round(g)+' kcal · Meta: '+state.target+' kcal';totals()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('main').forEach(m=>m.hidden=m.id!==b.dataset.tab);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.tab==='home')renderMeals()});
-renderMeals();exercises();weight();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js');
-</script></html>
+const get=(k,d)=>JSON.parse(localStorage.getItem('mb_'+k)||JSON.stringify(d));
+const set=(k,v)=>localStorage.setItem('mb_'+k,JSON.stringify(v));
+let perfil=get('perfil',{}),pesos=get('pesos',[]),treinos=get('treinos',[]),refeicoes=get('refeicoes',[]),medidas=get('medidas',{});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');render()}));
+function today(){return new Date().toLocaleDateString('pt-BR')}
+function addTreino(){let nome=$('exercicio').value.trim();if(!nome)return alert('Digite o exercício.');treinos.unshift({grupo:$('grupo').value,nome,series:$('series').value,reps:$('reps').value,carga:$('carga').value,data:$('dataTreino').value||today()});set('treinos',treinos);$('exercicio').value='';render()}
+function addRefeicao(){let nome=$('alimento').value.trim();if(!nome)return alert('Digite o alimento.');refeicoes.unshift({nome,kcal:+$('kcal').value||0,proteina:+$('proteina').value||0,carbo:+$('carbo').value||0,gordura:+$('gordura').value||0,data:today()});set('refeicoes',refeicoes);['alimento','kcal','proteina','carbo','gordura'].forEach(x=>$(x).value='');render()}
+function addPeso(){let p=+$('pesoNovo').value;if(!p)return alert('Informe um peso válido.');pesos.unshift({peso:p,data:today()});set('pesos',pesos);$('pesoNovo').value='';render()}
+function savePerfil(){perfil={nome:$('nome').value,idade:$('idade').value,altura:$('altura').value,pesoInicial:$('pesoInicial').value,metaPeso:$('metaPeso').value,metaKcal:$('metaKcal').value,metaProt:$('metaProt').value};set('perfil',perfil);render();alert('Perfil salvo!')}
+function saveMedidas(){medidas={braco:$('braco').value,peito:$('peito').value,cintura:$('cintura').value,perna:$('perna').value,data:today()};set('medidas',medidas);$('medidasStatus').textContent='Medidas salvas em '+today()+'.'}
+function render(){let p=pesos[0]?.peso; $('dashPeso').textContent=p?p+' kg':'— kg';$('dashMeta').textContent=perfil.metaPeso?perfil.metaPeso+' kg':'— kg';let hoje=refeicoes.filter(x=>x.data===today());let k=hoje.reduce((a,x)=>a+x.kcal,0),pr=hoje.reduce((a,x)=>a+x.proteina,0);$('dashKcal').textContent=k;$('dashProt').textContent=pr+' g';$('totalKcal').textContent=k;$('totalProt').textContent=pr+' g';$('totalCarbo').textContent=hoje.reduce((a,x)=>a+x.carbo,0)+' g';$('totalGord').textContent=hoje.reduce((a,x)=>a+x.gordura,0)+' g';
+let pct=0;if(p&&perfil.metaPeso&&perfil.pesoInicial){pct=Math.max(0,Math.min(100,(p-perfil.pesoInicial)/(perfil.metaPeso-perfil.pesoInicial)*100))} $('barra').style.width=(isFinite(pct)?pct:0)+'%';$('progressoTxt').textContent=pct.toFixed(0)+'% do caminho entre o peso inicial e a meta.';
+$('listaTreinos').innerHTML=treinos.length?treinos.map((x,i)=>`<div class="item"><b>${esc(x.nome)}</b><br><small>${esc(x.grupo)} • ${esc(x.series||'—')} séries × ${esc(x.reps||'—')} reps • ${esc(x.carga||'0')} kg • ${esc(x.data)}</small> <button class="btn" onclick="del('treinos',${i})">Excluir</button></div>`).join(''):'Nenhum exercício registrado.';
+$('listaRefeicoes').innerHTML=hoje.length?hoje.map((x,i)=>`<div class="item"><b>${esc(x.nome)}</b><br><small>${x.kcal} kcal • ${x.proteina}g proteína • ${x.carbo}g carbo • ${x.gordura}g gordura</small> <button class="btn" onclick="delMeal(${i})">Excluir</button></div>`).join(''):'Nenhuma refeição registrada hoje.';
+$('listaPesos').innerHTML=pesos.length?pesos.map(x=>`<div class="item"><b>${x.peso} kg</b><br><small>${esc(x.data)}</small></div>`).join(''):'Nenhum peso registrado.';
+['nome','idade','altura','pesoInicial','metaPeso','metaKcal','metaProt'].forEach(x=>{if($(x)&&document.activeElement!==$(x))$(x).value=perfil[x]||''});
+['braco','peito','cintura','perna'].forEach(x=>{if($(x)&&document.activeElement!==$(x))$(x).value=medidas[x]||''});
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function del(k,i){if(!confirm('Excluir este registro?'))return;if(k==='treinos')treinos.splice(i,1);set(k,treinos);render()}
+function delMeal(i){let arr=refeicoes.filter(x=>x.data===today());let target=arr[i];refeicoes.splice(refeicoes.indexOf(target),1);set('refeicoes',refeicoes);render()}
+function exportar(){let blob=new Blob([JSON.stringify({perfil,pesos,treinos,refeicoes,medidas},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-bulking-dados.json';a.click();URL.revokeObjectURL(a.href)}
+function apagar(){if(!confirm('Tem certeza? Isso apaga os dados salvos neste navegador.'))return;Object.keys(localStorage).filter(k=>k.startsWith('mb_')).forEach(k=>localStorage.removeItem(k));location.reload()}
+render();
+</script></body></html>
